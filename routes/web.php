@@ -6,6 +6,7 @@ use App\Http\Controllers\WebsiteController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\DashboardController;
 
 // Welcome page
 Route::get('/', function () {
@@ -17,10 +18,6 @@ Route::get('/', function () {
     ]);
 });
 
-// Dashboard
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 // Profile management
 Route::middleware(['auth'])->group(function () {
@@ -36,6 +33,7 @@ Route::middleware(['auth'])->group(function () {
 
 // Organization management
 Route::middleware(['auth', 'verified'])->group(function () {
+
 
     Route::get('/organizations', [OrganizationController::class, 'index'])
         ->name('organizations.index');
@@ -54,6 +52,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Organization-specific routes
 Route::middleware(['auth', 'verified', 'active.organization'])->group(function () {
+
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
+
 
     // Temporary organization middleware test
     Route::get('/organization-test', function (
