@@ -1,9 +1,37 @@
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 
-export default function Index({ websites, organization }) {
+export default function Index({ websites, organization, filters = {} }) {
 
+    const [search, setSearch] = useState(filters.search || '');
+
+    // Search websites
+    const submitSearch = (e) => {
+        e.preventDefault();
+
+        router.get(
+            route('websites.index'),
+            { search },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            }
+        );
+    };
+
+    // Clear search
+    const clearSearch = () => {
+        setSearch('');
+
+        router.get(route('websites.index'), {}, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
+
+    // Delete website
     const deleteWebsite = (websiteId) => {
         const confirmed = window.confirm(
             'Are you sure you want to delete this website? This action cannot be undone.'
@@ -36,23 +64,56 @@ export default function Index({ websites, organization }) {
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
 
                     {/* Page Header */}
-                    <div className="mb-6 flex items-center justify-between">
-                        <div>
-                            <h3 className="text-lg font-semibold">
-                                Website Inventory
-                            </h3>
+                    <div className="mb-6">
 
-                            <p className="text-sm text-gray-500">
-                                Manage your organization's WordPress websites.
-                            </p>
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h3 className="text-lg font-semibold">
+                                    Website Inventory
+                                </h3>
+
+                                <p className="text-sm text-gray-500">
+                                    Manage your organization's WordPress websites.
+                                </p>
+                            </div>
+
+                            <Link
+                                href={route('websites.create')}
+                                className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                            >
+                                + Add Website
+                            </Link>
                         </div>
 
-                        <Link
-                            href={route('websites.create')}
-                            className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                        {/* Search Form */}
+                        <form
+                            onSubmit={submitSearch}
+                            className="mt-4 flex flex-wrap gap-2"
                         >
-                            + Add Website
-                        </Link>
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search by website name or URL..."
+                                className="w-full max-w-md rounded border-gray-300 shadow-sm"
+                            />
+
+                            <button
+                                type="submit"
+                                className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                            >
+                                Search
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={clearSearch}
+                                className="rounded bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300"
+                            >
+                                Clear
+                            </button>
+                        </form>
+
                     </div>
 
                     {/* Website List */}
@@ -60,19 +121,33 @@ export default function Index({ websites, organization }) {
 
                         <div className="rounded-lg bg-white p-8 text-center shadow">
                             <h3 className="text-lg font-semibold">
-                                No websites found
+                                {filters.search
+                                    ? 'No matching websites found'
+                                    : 'No websites found'}
                             </h3>
 
                             <p className="mt-2 text-gray-500">
-                                Add your first WordPress website to get started.
+                                {filters.search
+                                    ? 'Try another search term or clear your search.'
+                                    : 'Add your first WordPress website to get started.'}
                             </p>
 
-                            <Link
-                                href={route('websites.create')}
-                                className="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-                            >
-                                Add Your First Website
-                            </Link>
+                            {filters.search ? (
+                                <button
+                                    type="button"
+                                    onClick={clearSearch}
+                                    className="mt-4 rounded bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300"
+                                >
+                                    Clear Search
+                                </button>
+                            ) : (
+                                <Link
+                                    href={route('websites.create')}
+                                    className="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                                >
+                                    Add Your First Website
+                                </Link>
+                            )}
                         </div>
 
                     ) : (
@@ -116,14 +191,14 @@ export default function Index({ websites, organization }) {
 
                                             <tr key={website.id}>
 
-                                             <td className="px-6 py-4 font-medium">
-                                                <Link
-                                                    href={route('websites.show', website.id)}
-                                                    className="text-indigo-600 hover:underline"
-                                                >
-                                                    {website.name}
-                                                </Link>
-                                            </td>
+                                                <td className="px-6 py-4 font-medium">
+                                                    <Link
+                                                        href={route('websites.show', website.id)}
+                                                        className="text-indigo-600 hover:underline"
+                                                    >
+                                                        {website.name}
+                                                    </Link>
+                                                </td>
 
                                                 <td className="px-6 py-4">
                                                     <a
@@ -158,10 +233,7 @@ export default function Index({ websites, organization }) {
                                                     <div className="flex items-center gap-3">
 
                                                         <Link
-                                                            href={route(
-                                                                'websites.edit',
-                                                                website.id
-                                                            )}
+                                                            href={route('websites.edit', website.id)}
                                                             className="text-indigo-600 hover:underline"
                                                         >
                                                             Edit
@@ -169,11 +241,7 @@ export default function Index({ websites, organization }) {
 
                                                         <button
                                                             type="button"
-                                                            onClick={() =>
-                                                                deleteWebsite(
-                                                                    website.id
-                                                                )
-                                                            }
+                                                            onClick={() => deleteWebsite(website.id)}
                                                             className="text-red-600 hover:underline"
                                                         >
                                                             Delete

@@ -8,13 +8,21 @@ use Illuminate\Validation\Rule;
 
 class WebsiteController extends Controller
 {
+
     public function index(Request $request)
     {
-        $organization = $request->attributes->get(
-            'activeOrganization'
-        );
+        $organization = $request->attributes->get('activeOrganization');
+
+        $search = $request->input('search');
 
         $websites = $organization->websites()
+            ->when($search, function ($query, $search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('url', 'like', "%{$search}%")
+                        ->orWhere('admin_url', 'like', "%{$search}%");
+                });
+            })
             ->latest()
             ->get();
 
@@ -24,8 +32,12 @@ class WebsiteController extends Controller
                 'id' => $organization->id,
                 'name' => $organization->name,
             ],
+            'filters' => [
+                'search' => $search,
+            ],
         ]);
     }
+
 
     public function create()
     {
