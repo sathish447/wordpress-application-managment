@@ -3,7 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function Show({ website, organization }) {
+export default function Show({ website, organization, monitoringLogs = [] }) {
     const [checking, setChecking] = useState(false);
 
     const connectionStatusStyles = {
@@ -55,7 +55,10 @@ export default function Show({ website, organization }) {
             <Head title={`Website - ${website.name}`} />
 
             <div className="py-12">
-                <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-6xl space-y-6 sm:px-6 lg:px-8">
+
+                    {/* Website Details */}
+
                     <div className="rounded-lg bg-white p-6 shadow">
 
                         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -70,9 +73,7 @@ export default function Show({ website, organization }) {
                                     disabled={checking}
                                     className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    {checking
-                                        ? 'Checking...'
-                                        : 'Check Connection'}
+                                    {checking ? 'Checking...' : 'Check Connection'}
                                 </button>
 
                                 <Link
@@ -89,18 +90,12 @@ export default function Show({ website, organization }) {
                             {/* Website Information */}
 
                             <div>
-                                <p className="text-sm text-gray-500">
-                                    Website Name
-                                </p>
-                                <p className="font-medium">
-                                    {website.name}
-                                </p>
+                                <p className="text-sm text-gray-500">Website Name</p>
+                                <p className="font-medium">{website.name}</p>
                             </div>
 
                             <div>
-                                <p className="text-sm text-gray-500">
-                                    Website URL
-                                </p>
+                                <p className="text-sm text-gray-500">Website URL</p>
                                 <a
                                     href={website.url}
                                     target="_blank"
@@ -112,9 +107,7 @@ export default function Show({ website, organization }) {
                             </div>
 
                             <div>
-                                <p className="text-sm text-gray-500">
-                                    WordPress Admin URL
-                                </p>
+                                <p className="text-sm text-gray-500">WordPress Admin URL</p>
 
                                 {website.admin_url ? (
                                     <a
@@ -131,9 +124,7 @@ export default function Show({ website, organization }) {
                             </div>
 
                             <div>
-                                <p className="text-sm text-gray-500">
-                                    Website Status
-                                </p>
+                                <p className="text-sm text-gray-500">Website Status</p>
 
                                 <span className={`inline-block rounded px-2 py-1 text-sm ${
                                     websiteStatusStyles[website.status] ||
@@ -154,7 +145,7 @@ export default function Show({ website, organization }) {
 
                                     <div>
                                         <p className="text-sm text-gray-500">
-                                            MainWP Connection Status
+                                            Connection Status
                                         </p>
 
                                         <span className={`inline-block rounded px-2 py-1 text-sm ${
@@ -169,18 +160,14 @@ export default function Show({ website, organization }) {
                                         <p className="text-sm text-gray-500">
                                             Last Connection Check
                                         </p>
-                                        <p>
-                                            {formatDate(website.last_checked_at)}
-                                        </p>
+                                        <p>{formatDate(website.last_checked_at)}</p>
                                     </div>
 
                                     <div>
                                         <p className="text-sm text-gray-500">
                                             Last Successful Connection
                                         </p>
-                                        <p>
-                                            {formatDate(website.last_connected_at)}
-                                        </p>
+                                        <p>{formatDate(website.last_connected_at)}</p>
                                     </div>
 
                                     <div>
@@ -210,25 +197,15 @@ export default function Show({ website, organization }) {
                                 </h4>
 
                                 <div className="space-y-5">
-
                                     <div>
-                                        <p className="text-sm text-gray-500">
-                                            Created Date
-                                        </p>
-                                        <p>
-                                            {formatDate(website.created_at)}
-                                        </p>
+                                        <p className="text-sm text-gray-500">Created Date</p>
+                                        <p>{formatDate(website.created_at)}</p>
                                     </div>
 
                                     <div>
-                                        <p className="text-sm text-gray-500">
-                                            Last Updated
-                                        </p>
-                                        <p>
-                                            {formatDate(website.updated_at)}
-                                        </p>
+                                        <p className="text-sm text-gray-500">Last Updated</p>
+                                        <p>{formatDate(website.updated_at)}</p>
                                     </div>
-
                                 </div>
                             </div>
 
@@ -244,6 +221,101 @@ export default function Show({ website, organization }) {
                         </div>
 
                     </div>
+
+                    {/* Monitoring History */}
+
+                    <div className="overflow-hidden rounded-lg bg-white shadow">
+
+                        <div className="border-b p-6">
+                            <h3 className="text-lg font-semibold">
+                                Monitoring History
+                            </h3>
+
+                            <p className="mt-1 text-sm text-gray-500">
+                                Latest 10 website connection checks
+                            </p>
+                        </div>
+
+                        {monitoringLogs.length > 0 ? (
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200">
+
+                                    <thead className="bg-gray-50">
+                                        <tr>
+                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                                                Checked At
+                                            </th>
+
+                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                                                Status
+                                            </th>
+
+                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                                                HTTP Status
+                                            </th>
+
+                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                                                Response Time
+                                            </th>
+
+                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                                                Error
+                                            </th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody className="divide-y divide-gray-200 bg-white">
+
+                                        {monitoringLogs.map((log) => (
+                                            <tr key={log.id}>
+
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                                                    {formatDate(log.checked_at)}
+                                                </td>
+
+                                                <td className="whitespace-nowrap px-6 py-4">
+                                                    <span className={`rounded px-2 py-1 text-xs font-medium ${
+                                                        connectionStatusStyles[log.status] ||
+                                                        'bg-gray-100 text-gray-700'
+                                                    }`}>
+                                                        {log.status}
+                                                    </span>
+                                                </td>
+
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                                                    {log.http_status ?? '-'}
+                                                </td>
+
+                                                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                                                    {log.response_time_ms !== null
+                                                        ? `${log.response_time_ms} ms`
+                                                        : '-'}
+                                                </td>
+
+                                                <td className="min-w-48 px-6 py-4 text-sm text-red-600">
+                                                    {log.error_message || '-'}
+                                                </td>
+
+                                            </tr>
+                                        ))}
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        ) : (
+                            <div className="p-8 text-center">
+                                <p className="text-sm text-gray-500">
+                                    No monitoring history available yet.
+                                </p>
+                            </div>
+                        )}
+
+                        <div className="border-t px-6 py-3 text-sm text-gray-500">
+                            Showing {monitoringLogs.length} monitoring records
+                        </div>
+
+                    </div>
+
                 </div>
             </div>
         </AuthenticatedLayout>

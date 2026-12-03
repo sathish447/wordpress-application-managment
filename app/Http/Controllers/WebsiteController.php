@@ -157,12 +157,30 @@ class WebsiteController extends Controller
     }
 
 
+
     public function show(Request $request, Website $website)
     {
         $organization = $request->attributes->get('activeOrganization');
 
         // Ensure the website belongs to the active organization.
-        $website = $organization->websites()->findOrFail($website->id);
+        $website = $organization->websites()
+            ->findOrFail($website->id);
+
+        // Retrieve the latest 10 monitoring history records.
+        $monitoringLogs = $website->monitoringLogs()
+            ->latest('checked_at')
+            ->take(10)
+            ->get()
+            ->map(function ($log) {
+                return [
+                    'id' => $log->id,
+                    'status' => $log->status,
+                    'http_status' => $log->http_status,
+                    'response_time_ms' => $log->response_time_ms,
+                    'error_message' => $log->error_message,
+                    'checked_at' => $log->checked_at,
+                ];
+            });
 
         return inertia('Websites/Show', [
             'website' => [
@@ -183,6 +201,8 @@ class WebsiteController extends Controller
                 'id' => $organization->id,
                 'name' => $organization->name,
             ],
+
+            'monitoringLogs' => $monitoringLogs,
         ]);
     }
 
