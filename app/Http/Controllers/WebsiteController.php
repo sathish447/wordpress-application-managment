@@ -24,7 +24,8 @@ class WebsiteController extends Controller
                 });
             })
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return inertia('Websites/Index', [
             'websites' => $websites,
