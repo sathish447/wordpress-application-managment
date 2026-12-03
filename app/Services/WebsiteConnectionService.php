@@ -9,10 +9,12 @@ use Throwable;
 class WebsiteConnectionService
 {
     /**
-     * Perform a connection check for a website.
+     * Perform a connection check and save its monitoring history.
      */
     public function checkConnection(Website $website): array
     {
+        $startTime = hrtime(true);
+
         // Parse and validate the website URL.
         $parts = parse_url($website->url);
 
@@ -31,6 +33,14 @@ class WebsiteConnectionService
             $message = 'Invalid or unsupported website URL.';
 
             $this->markError($website, $message);
+
+            $this->saveMonitoringLog(
+                $website,
+                'error',
+                null,
+                $startTime,
+                $message
+            );
 
             return [
                 'status' => 'error',
@@ -52,6 +62,14 @@ class WebsiteConnectionService
             $message = 'Internal hostnames are not allowed.';
 
             $this->markError($website, $message);
+
+            $this->saveMonitoringLog(
+                $website,
+                'error',
+                null,
+                $startTime,
+                $message
+            );
 
             return [
                 'status' => 'error',
@@ -100,6 +118,14 @@ class WebsiteConnectionService
 
             $this->markError($website, $message);
 
+            $this->saveMonitoringLog(
+                $website,
+                'error',
+                null,
+                $startTime,
+                $message
+            );
+
             return [
                 'status' => 'error',
                 'message' => $message,
@@ -113,17 +139,34 @@ class WebsiteConnectionService
                 ->timeout(10)
                 ->get($website->url);
 
+            $httpStatus = $response->status();
+
             $this->markConnected($website);
+
+            $this->saveMonitoringLog(
+                $website,
+                'connected',
+                $httpStatus,
+                $startTime,
+                null
+            );
 
             return [
                 'status' => 'connected',
                 'message' => 'Website responded successfully.',
-                'http_status' => $response->status(),
+                'http_status' => $httpStatus,
             ];
         } catch (Throwable $exception) {
-            $this->markDisconnected(
+            $error = substr($exception->getMessage(), 0, 1000);
+
+            $this->markDisconnected($website, $error);
+
+            $this->saveMonitoringLog(
                 $website,
-                substr($exception->getMessage(), 0, 1000)
+                'disconnected',
+                null,
+                $startTime,
+                $error
             );
 
             return [
@@ -131,6 +174,31 @@ class WebsiteConnectionService
                 'message' => 'Website connection failed.',
             ];
         }
+    }
+
+    /**
+     * Save one monitoring history record.
+     */
+    private function saveMonitoringLog(
+        Website $website,
+        string $status,
+        ?int $httpStatus,
+        int $startTime,
+        ?string $errorMessage
+    ): void {
+        $responseTime = (int) round(
+            (hrtime(true) - $startTime) / 1_000_000
+        );
+
+        $checkedAt = now();
+
+        $website->monitoringLogs()->create([
+            'status' => $status,
+            'http_status' => $httpStatus,
+            'response_time_ms' => $responseTime,
+            'error_message' => $errorMessage,
+            'checked_at' => $checkedAt,
+        ]);
     }
 
     /**
