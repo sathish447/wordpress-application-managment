@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\WebsiteMonitoringLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,11 +40,42 @@ class DashboardController extends Controller
                 'last_connected_at',
             ]);
 
+        // Get the latest 10 monitoring activities for this organization.
+        $recentMonitoringLogs = WebsiteMonitoringLog::query()
+            ->whereHas('website', function ($query) use ($organization) {
+                $query->where('organization_id', $organization->id);
+            })
+            ->with('website:id,name')
+            ->latest('checked_at')
+            ->take(10)
+            ->get([
+                'id',
+                'website_id',
+                'status',
+                'http_status',
+                'response_time_ms',
+                'error_message',
+                'checked_at',
+            ])
+            ->map(function ($log) {
+                return [
+                    'id' => $log->id,
+                    'website_id' => $log->website_id,
+                    'website_name' => $log->website?->name,
+                    'status' => $log->status,
+                    'http_status' => $log->http_status,
+                    'response_time_ms' => $log->response_time_ms,
+                    'error_message' => $log->error_message,
+                    'checked_at' => $log->checked_at,
+                ];
+            });
+
         return Inertia::render('Dashboard', [
             'organization' => [
                 'id' => $organization->id,
                 'name' => $organization->name,
             ],
+
             'stats' => [
                 'total' => (int) $stats->total,
                 'active' => (int) $stats->active,
@@ -53,7 +85,10 @@ class DashboardController extends Controller
                 'disconnected' => (int) $stats->disconnected,
                 'connection_errors' => (int) $stats->connection_errors,
             ],
+
             'recentWebsites' => $recentWebsites,
+
+            'recentMonitoringLogs' => $recentMonitoringLogs,
         ]);
     }
 }
