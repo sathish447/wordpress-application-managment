@@ -94,6 +94,9 @@ Route::middleware(['auth', 'verified', 'active.organization'])->group(function (
 
     Route::get('/websites/{website}', [WebsiteController::class, 'show'])
         ->name('websites.show');
+
+    Route::patch('/websites/{website}/status', [WebsiteController::class, 'updateStatus'])
+        ->name('websites.update-status');
 });
 
 // Authentication routes

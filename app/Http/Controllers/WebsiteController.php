@@ -151,4 +151,31 @@ class WebsiteController extends Controller
             ],
         ]);
     }
+
+    public function updateStatus(Request $request, Website $website)
+    {
+        $organization = $request->attributes->get('activeOrganization');
+
+        // Ensure the website belongs to the active organization.
+        $website = $organization->websites()
+            ->findOrFail($website->id);
+
+        // Validate the requested status.
+        $validated = $request->validate([
+            'status' => [
+                'required',
+                Rule::in(['active', 'inactive', 'suspended']),
+            ],
+        ]);
+
+        // Update only the status field.
+        $website->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->back()->with(
+            'success',
+            'Website status updated successfully.'
+        );
+    }
 }

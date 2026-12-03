@@ -3,12 +3,11 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
-export default function Index({ websites, organization, filters = {} }) {
-
+export default function Index({ auth, websites, organization, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
 
     // Search websites
-    const submitSearch = (e) => {
+    const handleSearch = (e) => {
         e.preventDefault();
 
         router.get(
@@ -25,284 +24,267 @@ export default function Index({ websites, organization, filters = {} }) {
     const clearSearch = () => {
         setSearch('');
 
-        router.get(route('websites.index'), {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            route('websites.index'),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            }
+        );
     };
 
     // Delete website
     const deleteWebsite = (websiteId) => {
-        const confirmed = window.confirm(
-            'Are you sure you want to delete this website? This action cannot be undone.'
-        );
-
-        if (!confirmed) {
-            return;
+        if (confirm('Are you sure you want to delete this website?')) {
+            router.delete(route('websites.destroy', websiteId), {
+                preserveScroll: true,
+            });
         }
+    };
 
-        router.delete(route('websites.destroy', websiteId));
+    // Update website status
+    const updateWebsiteStatus = (websiteId, status) => {
+        router.patch(
+            route('websites.update-status', websiteId),
+            { status },
+            {
+                preserveScroll: true,
+            }
+        );
     };
 
     return (
         <AuthenticatedLayout
+            user={auth.user}
             header={
-                <div>
-                    <h2 className="text-xl font-semibold">
-                        WordPress Websites
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-500">
-                        Organization: {organization.name}
-                    </p>
-                </div>
+                <h2 className="text-xl font-semibold leading-tight text-gray-800">
+                    Websites
+                </h2>
             }
         >
-            <Head title="WordPress Websites" />
+            <Head title="Websites" />
 
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
 
-                    {/* Page Header */}
-                    <div className="mb-6">
+                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                        <div className="p-6 text-gray-900">
 
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="text-lg font-semibold">
-                                    Website Inventory
-                                </h3>
+                            {/* Page Header */}
+                            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                                <div>
+                                    <h3 className="text-lg font-semibold">
+                                        Website Management
+                                    </h3>
 
-                                <p className="text-sm text-gray-500">
-                                    Manage your organization's WordPress websites.
-                                </p>
+                                    <p className="mt-1 text-sm text-gray-600">
+                                        Organization: {organization.name}
+                                    </p>
+                                </div>
+
+                                <Link
+                                    href={route('websites.create')}
+                                    className="rounded-md bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-700"
+                                >
+                                    Add Website
+                                </Link>
                             </div>
 
-                            <Link
-                                href={route('websites.create')}
-                                className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                            {/* Search */}
+                            <form
+                                onSubmit={handleSearch}
+                                className="mb-6 flex flex-col gap-2 sm:flex-row"
                             >
-                                + Add Website
-                            </Link>
-                        </div>
+                                <input
+                                    type="text"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search by name or URL..."
+                                    className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:max-w-md"
+                                />
 
-                        {/* Search Form */}
-                        <form
-                            onSubmit={submitSearch}
-                            className="mt-4 flex flex-wrap gap-2"
-                        >
-                            <input
-                                type="text"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search by website name or URL..."
-                                className="w-full max-w-md rounded border-gray-300 shadow-sm"
-                            />
+                                <button
+                                    type="submit"
+                                    className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                                >
+                                    Search
+                                </button>
 
-                            <button
-                                type="submit"
-                                className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-                            >
-                                Search
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={clearSearch}
-                                className="rounded bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300"
-                            >
-                                Clear
-                            </button>
-                        </form>
-
-                    </div>
-
-                    {/* Website List */}
-                    {websites.data.length === 0 ? (
-
-                        <div className="rounded-lg bg-white p-8 text-center shadow">
-                            <h3 className="text-lg font-semibold">
-                                {filters.search
-                                    ? 'No matching websites found'
-                                    : 'No websites found'}
-                            </h3>
-
-                            <p className="mt-2 text-gray-500">
-                                {filters.search
-                                    ? 'Try another search term or clear your search.'
-                                    : 'Add your first WordPress website to get started.'}
-                            </p>
-
-                            {filters.search ? (
                                 <button
                                     type="button"
                                     onClick={clearSearch}
-                                    className="mt-4 rounded bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300"
+                                    className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
                                 >
-                                    Clear Search
+                                    Clear
                                 </button>
-                            ) : (
-                                <Link
-                                    href={route('websites.create')}
-                                    className="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-                                >
-                                    Add Your First Website
-                                </Link>
-                            )}
-                        </div>
+                            </form>
 
-                    ) : (
-
-                        <>
                             {/* Website Table */}
-                            <div className="overflow-hidden rounded-lg bg-white shadow">
-                                <div className="overflow-x-auto">
+                            {websites.data.length === 0 ? (
+                                <div className="rounded-md border border-gray-200 py-10 text-center">
+                                    <p className="text-gray-600">
+                                        {search
+                                            ? 'No websites found matching your search.'
+                                            : 'No websites registered yet.'}
+                                    </p>
 
-                                    <table className="min-w-full divide-y divide-gray-200">
+                                    {!search && (
+                                        <Link
+                                            href={route('websites.create')}
+                                            className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-800"
+                                        >
+                                            Add your first website
+                                        </Link>
+                                    )}
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full divide-y divide-gray-200">
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                                                        Name
+                                                    </th>
 
-                                        <thead className="bg-gray-50">
-                                            <tr>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                                    Website
-                                                </th>
+                                                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                                                        Website URL
+                                                    </th>
 
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                                    URL
-                                                </th>
+                                                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                                                        Status
+                                                    </th>
 
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                                    Status
-                                                </th>
+                                                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                                                        Connection
+                                                    </th>
 
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                                    Connection
-                                                </th>
+                                                    <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                                                        Actions
+                                                    </th>
+                                                </tr>
+                                            </thead>
 
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                                    Created
-                                                </th>
-
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
-                                                    Actions
-                                                </th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody className="divide-y divide-gray-200">
-
-                                            {websites.data.map((website) => (
-
-                                                <tr key={website.id}>
-
-                                                    <td className="px-6 py-4 font-medium">
-                                                        <Link
-                                                            href={route('websites.show', website.id)}
-                                                            className="text-indigo-600 hover:underline"
-                                                        >
+                                            <tbody className="divide-y divide-gray-200 bg-white">
+                                                {websites.data.map((website) => (
+                                                    <tr key={website.id}>
+                                                        <td className="whitespace-nowrap px-4 py-4 text-sm font-medium text-gray-900">
                                                             {website.name}
-                                                        </Link>
-                                                    </td>
+                                                        </td>
 
-                                                    <td className="px-6 py-4">
-                                                        <a
-                                                            href={website.url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="text-indigo-600 hover:underline"
-                                                        >
-                                                            {website.url}
-                                                        </a>
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">
-                                                            {website.status}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-700">
-                                                            {website.connection_status}
-                                                        </span>
-                                                    </td>
-
-                                                    <td className="px-6 py-4 text-sm text-gray-500">
-                                                        {new Date(
-                                                            website.created_at
-                                                        ).toLocaleDateString()}
-                                                    </td>
-
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex items-center gap-3">
-
-                                                            <Link
-                                                                href={route('websites.edit', website.id)}
+                                                        <td className="px-4 py-4 text-sm text-gray-600">
+                                                            <a
+                                                                href={website.url}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
                                                                 className="text-indigo-600 hover:underline"
                                                             >
-                                                                Edit
-                                                            </Link>
+                                                                {website.url}
+                                                            </a>
+                                                        </td>
 
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => deleteWebsite(website.id)}
-                                                                className="text-red-600 hover:underline"
+                                                        {/* Website Status */}
+                                                        <td className="whitespace-nowrap px-4 py-4">
+                                                            <select
+                                                                value={website.status}
+                                                                onChange={(e) =>
+                                                                    updateWebsiteStatus(
+                                                                        website.id,
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                                className="rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                                                             >
-                                                                Delete
-                                                            </button>
+                                                                <option value="active">
+                                                                    Active
+                                                                </option>
 
-                                                        </div>
-                                                    </td>
+                                                                <option value="inactive">
+                                                                    Inactive
+                                                                </option>
 
-                                                </tr>
+                                                                <option value="suspended">
+                                                                    Suspended
+                                                                </option>
+                                                            </select>
+                                                        </td>
 
+                                                        <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-600">
+                                                            {website.connection_status}
+                                                        </td>
+
+                                                        {/* Actions */}
+                                                        <td className="whitespace-nowrap px-4 py-4 text-sm">
+                                                            <div className="flex items-center gap-3">
+                                                                <Link
+                                                                    href={route('websites.show', website.id)}
+                                                                    className="text-blue-600 hover:text-blue-800"
+                                                                >
+                                                                    View
+                                                                </Link>
+
+                                                                <Link
+                                                                    href={route('websites.edit', website.id)}
+                                                                    className="text-indigo-600 hover:text-indigo-800"
+                                                                >
+                                                                    Edit
+                                                                </Link>
+
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => deleteWebsite(website.id)}
+                                                                    className="text-red-600 hover:text-red-800"
+                                                                >
+                                                                    Delete
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    {/* Pagination */}
+                                    <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
+                                        <p className="text-sm text-gray-600">
+                                            Showing {websites.from} to {websites.to} of {websites.total} websites
+                                        </p>
+
+                                        <div className="flex flex-wrap gap-1">
+                                            {websites.links.map((link, index) => (
+                                                <Link
+                                                    key={index}
+                                                    href={link.url || '#'}
+                                                    preserveScroll
+                                                    onClick={(e) => {
+                                                        if (!link.url) {
+                                                            e.preventDefault();
+                                                        }
+                                                    }}
+                                                    className={`rounded-md border px-3 py-2 text-sm ${
+                                                        link.active
+                                                            ? 'border-indigo-600 bg-indigo-600 text-white'
+                                                            : link.url
+                                                                ? 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
+                                                                : 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400'
+                                                    }`}
+                                                >
+                                                    <span
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: link.label,
+                                                        }}
+                                                    />
+                                                </Link>
                                             ))}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
 
-                                        </tbody>
-                                    </table>
-
-                                </div>
-                            </div>
-
-                            {/* Pagination Information */}
-                            <div className="mt-4 flex flex-col items-center justify-between gap-4 sm:flex-row">
-
-                                <p className="text-sm text-gray-600">
-                                    Showing {websites.from} to {websites.to} of {websites.total} websites
-                                </p>
-
-                                {/* Pagination Links */}
-                                <div className="flex flex-wrap justify-center gap-1">
-
-                                    {websites.links.map((link, index) => (
-
-                                        <Link
-                                            key={index}
-                                            href={link.url || '#'}
-                                            preserveScroll
-                                            onClick={(e) => {
-                                                if (!link.url) {
-                                                    e.preventDefault();
-                                                }
-                                            }}
-                                            className={`rounded border px-3 py-2 text-sm ${
-                                                link.active
-                                                    ? 'border-indigo-600 bg-indigo-600 text-white'
-                                                    : link.url
-                                                        ? 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
-                                                        : 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400'
-                                            }`}
-                                        >
-                                            {link.label
-                                                .replace('&laquo;', '«')
-                                                .replace('&raquo;', '»')}
-                                        </Link>
-
-                                    ))}
-
-                                </div>
-
-                            </div>
-                        </>
-                    )}
+                        </div>
+                    </div>
 
                 </div>
             </div>
