@@ -1,0 +1,134 @@
+
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, Link } from '@inertiajs/react';
+
+export default function Show({ website, organization }) {
+    return (
+        <AuthenticatedLayout
+            header={
+                <div>
+                    <h2 className="text-xl font-semibold">
+                        Website Details
+                    </h2>
+
+                    <p className="mt-1 text-sm text-gray-500">
+                        Organization: {organization.name}
+                    </p>
+                </div>
+            }
+        >
+            <Head title={`Website - ${website.name}`} />
+
+            <div className="py-12">
+                <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
+                    <div className="rounded-lg bg-white p-6 shadow">
+
+                        <div className="mb-6 flex items-center justify-between">
+                            <h3 className="text-lg font-semibold">
+                                {website.name}
+                            </h3>
+
+                            <Link
+                                href={route('websites.edit', website.id)}
+                                className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                            >
+                                Edit Website
+                            </Link>
+                        </div>
+
+                        <div className="space-y-5">
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    Website Name
+                                </p>
+                                <p className="font-medium">
+                                    {website.name}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    Website URL
+                                </p>
+                                <a
+                                    href={website.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-indigo-600 hover:underline"
+                                >
+                                    {website.url}
+                                </a>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    WordPress Admin URL
+                                </p>
+                                {website.admin_url ? (
+                                    <a
+                                        href={website.admin_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-indigo-600 hover:underline"
+                                    >
+                                        {website.admin_url}
+                                    </a>
+                                ) : (
+                                    <p>Not configured</p>
+                                )}
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    Website Status
+                                </p>
+                                <span className="rounded bg-green-100 px-2 py-1 text-sm text-green-700">
+                                    {website.status}
+                                </span>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    MainWP Connection Status
+                                </p>
+                                <span className="rounded bg-yellow-100 px-2 py-1 text-sm text-yellow-700">
+                                    {website.connection_status}
+                                </span>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    Created Date
+                                </p>
+                                <p>
+                                    {new Date(website.created_at).toLocaleString()}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-gray-500">
+                                    Last Updated
+                                </p>
+                                <p>
+                                    {new Date(website.updated_at).toLocaleString()}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div className="mt-8 border-t pt-5">
+                            <Link
+                                href={route('websites.index')}
+                                className="rounded bg-gray-200 px-4 py-2 text-gray-700 hover:bg-gray-300"
+                            >
+                                Back to Websites
+                            </Link>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </AuthenticatedLayout>
+    );
+}

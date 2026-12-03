@@ -91,6 +91,9 @@ Route::middleware(['auth', 'verified', 'active.organization'])->group(function (
 
     Route::delete('/websites/{website}', [WebsiteController::class, 'destroy'])
         ->name('websites.destroy');
+
+    Route::get('/websites/{website}', [WebsiteController::class, 'show'])
+        ->name('websites.show');
 });
 
 // Authentication routes

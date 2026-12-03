@@ -116,9 +116,14 @@ export default function Index({ websites, organization }) {
 
                                             <tr key={website.id}>
 
-                                                <td className="px-6 py-4 font-medium text-gray-900">
+                                             <td className="px-6 py-4 font-medium">
+                                                <Link
+                                                    href={route('websites.show', website.id)}
+                                                    className="text-indigo-600 hover:underline"
+                                                >
                                                     {website.name}
-                                                </td>
+                                                </Link>
+                                            </td>
 
                                                 <td className="px-6 py-4">
                                                     <a

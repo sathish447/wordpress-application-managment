@@ -115,4 +115,20 @@ class WebsiteController extends Controller
 
         return redirect()->route('websites.index');
     }
+
+    public function show(Request $request, Website $website)
+    {
+        $organization = $request->attributes->get('activeOrganization');
+
+        // Ensure the website belongs to the active organization.
+        $website = $organization->websites()->findOrFail($website->id);
+
+        return inertia('Websites/Show', [
+            'website' => $website,
+            'organization' => [
+                'id' => $organization->id,
+                'name' => $organization->name,
+            ],
+        ]);
+    }
 }
