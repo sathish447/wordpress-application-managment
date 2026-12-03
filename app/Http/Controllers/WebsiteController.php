@@ -9,13 +9,16 @@ use Illuminate\Validation\Rule;
 class WebsiteController extends Controller
 {
 
+
     public function index(Request $request)
     {
         $organization = $request->attributes->get('activeOrganization');
 
         $search = $request->input('search');
+        $status = $request->input('status');
 
         $websites = $organization->websites()
+            // Search by website name or URL
             ->when($search, function ($query, $search) {
                 $query->where(function ($subQuery) use ($search) {
                     $subQuery->where('name', 'like', "%{$search}%")
@@ -23,21 +26,34 @@ class WebsiteController extends Controller
                         ->orWhere('admin_url', 'like', "%{$search}%");
                 });
             })
+
+            // Filter by website status
+            ->when(
+                in_array($status, ['active', 'inactive', 'suspended'], true),
+                function ($query) use ($status) {
+                    $query->where('status', $status);
+                }
+            )
+
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
         return inertia('Websites/Index', [
             'websites' => $websites,
+
             'organization' => [
                 'id' => $organization->id,
                 'name' => $organization->name,
             ],
+
             'filters' => [
                 'search' => $search,
+                'status' => $status,
             ],
         ]);
     }
+
 
 
     public function create()
@@ -113,6 +129,8 @@ class WebsiteController extends Controller
             ],
 
             'admin_url' => ['nullable', 'url:http,https', 'max:500'],
+
+            'status' => ['required', 'in:active,inactive,suspended'],
         ]);
 
         $website->update($validated);

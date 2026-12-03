@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 export default function Index({ auth, websites, organization, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
+    const [status, setStatus] = useState(filters.status || '');
 
     // Search websites
     const handleSearch = (e) => {
@@ -12,7 +13,10 @@ export default function Index({ auth, websites, organization, filters = {} }) {
 
         router.get(
             route('websites.index'),
-            { search },
+            {
+                search,
+                status,
+            },
             {
                 preserveState: true,
                 preserveScroll: true,
@@ -20,9 +24,27 @@ export default function Index({ auth, websites, organization, filters = {} }) {
         );
     };
 
-    // Clear search
-    const clearSearch = () => {
+    // Filter websites by status
+    const handleStatusFilter = (selectedStatus) => {
+        setStatus(selectedStatus);
+
+        router.get(
+            route('websites.index'),
+            {
+                search,
+                status: selectedStatus,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            }
+        );
+    };
+
+    // Clear search and status filters
+    const clearFilters = () => {
         setSearch('');
+        setStatus('');
 
         router.get(
             route('websites.index'),
@@ -41,17 +63,6 @@ export default function Index({ auth, websites, organization, filters = {} }) {
                 preserveScroll: true,
             });
         }
-    };
-
-    // Update website status
-    const updateWebsiteStatus = (websiteId, status) => {
-        router.patch(
-            route('websites.update-status', websiteId),
-            { status },
-            {
-                preserveScroll: true,
-            }
-        );
     };
 
     return (
@@ -91,10 +102,10 @@ export default function Index({ auth, websites, organization, filters = {} }) {
                                 </Link>
                             </div>
 
-                            {/* Search */}
+                            {/* Search and Status Filters */}
                             <form
                                 onSubmit={handleSearch}
-                                className="mb-6 flex flex-col gap-2 sm:flex-row"
+                                className="mb-6 flex flex-col gap-3 sm:flex-row"
                             >
                                 <input
                                     type="text"
@@ -103,6 +114,19 @@ export default function Index({ auth, websites, organization, filters = {} }) {
                                     placeholder="Search by name or URL..."
                                     className="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:max-w-md"
                                 />
+
+                                <select
+                                    value={status}
+                                    onChange={(e) =>
+                                        handleStatusFilter(e.target.value)
+                                    }
+                                    className="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                >
+                                    <option value="">All Websites</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
 
                                 <button
                                     type="submit"
@@ -113,7 +137,7 @@ export default function Index({ auth, websites, organization, filters = {} }) {
 
                                 <button
                                     type="button"
-                                    onClick={clearSearch}
+                                    onClick={clearFilters}
                                     className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
                                 >
                                     Clear
@@ -124,12 +148,12 @@ export default function Index({ auth, websites, organization, filters = {} }) {
                             {websites.data.length === 0 ? (
                                 <div className="rounded-md border border-gray-200 py-10 text-center">
                                     <p className="text-gray-600">
-                                        {search
-                                            ? 'No websites found matching your search.'
+                                        {search || status
+                                            ? 'No websites found matching your filters.'
                                             : 'No websites registered yet.'}
                                     </p>
 
-                                    {!search && (
+                                    {!search && !status && (
                                         <Link
                                             href={route('websites.create')}
                                             className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-800"
@@ -184,30 +208,22 @@ export default function Index({ auth, websites, organization, filters = {} }) {
                                                             </a>
                                                         </td>
 
-                                                        {/* Website Status */}
+                                                        {/* Website Status Badge */}
                                                         <td className="whitespace-nowrap px-4 py-4">
-                                                            <select
-                                                                value={website.status}
-                                                                onChange={(e) =>
-                                                                    updateWebsiteStatus(
-                                                                        website.id,
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                                className="rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                                            <span
+                                                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                                                    website.status === 'active'
+                                                                        ? 'bg-green-100 text-green-800'
+                                                                        : website.status === 'inactive'
+                                                                            ? 'bg-gray-100 text-gray-800'
+                                                                            : website.status === 'suspended'
+                                                                                ? 'bg-red-100 text-red-800'
+                                                                                : 'bg-yellow-100 text-yellow-800'
+                                                                }`}
                                                             >
-                                                                <option value="active">
-                                                                    Active
-                                                                </option>
-
-                                                                <option value="inactive">
-                                                                    Inactive
-                                                                </option>
-
-                                                                <option value="suspended">
-                                                                    Suspended
-                                                                </option>
-                                                            </select>
+                                                                {website.status.charAt(0).toUpperCase() +
+                                                                    website.status.slice(1)}
+                                                            </span>
                                                         </td>
 
                                                         <td className="whitespace-nowrap px-4 py-4 text-sm text-gray-600">
