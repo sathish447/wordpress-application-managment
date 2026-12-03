@@ -97,6 +97,12 @@ Route::middleware(['auth', 'verified', 'active.organization'])->group(function (
 
     Route::patch('/websites/{website}/status', [WebsiteController::class, 'updateStatus'])
         ->name('websites.update-status');
+
+
+    Route::post(
+        '/websites/{website}/check-connection',
+        [WebsiteController::class, 'checkConnection']
+    )->name('websites.check-connection');
 });
 
 // Authentication routes
