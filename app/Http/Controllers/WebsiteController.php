@@ -154,6 +154,7 @@ class WebsiteController extends Controller
         return redirect()->route('websites.index');
     }
 
+
     public function show(Request $request, Website $website)
     {
         $organization = $request->attributes->get('activeOrganization');
@@ -162,13 +163,27 @@ class WebsiteController extends Controller
         $website = $organization->websites()->findOrFail($website->id);
 
         return inertia('Websites/Show', [
-            'website' => $website,
+            'website' => [
+                'id' => $website->id,
+                'name' => $website->name,
+                'url' => $website->url,
+                'admin_url' => $website->admin_url,
+                'status' => $website->status,
+                'connection_status' => $website->connection_status,
+                'last_checked_at' => $website->last_checked_at,
+                'last_connected_at' => $website->last_connected_at,
+                'last_connection_error' => $website->last_connection_error,
+                'created_at' => $website->created_at,
+                'updated_at' => $website->updated_at,
+            ],
+
             'organization' => [
                 'id' => $organization->id,
                 'name' => $organization->name,
             ],
         ]);
     }
+
 
     public function updateStatus(Request $request, Website $website)
     {

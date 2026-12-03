@@ -3,6 +3,24 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 
 export default function Show({ website, organization }) {
+
+    const connectionStatusStyles = {
+        pending: 'bg-yellow-100 text-yellow-700',
+        connected: 'bg-green-100 text-green-700',
+        disconnected: 'bg-red-100 text-red-700',
+        error: 'bg-red-100 text-red-700',
+    };
+
+    const websiteStatusStyles = {
+        active: 'bg-green-100 text-green-700',
+        inactive: 'bg-gray-100 text-gray-700',
+        suspended: 'bg-red-100 text-red-700',
+    };
+
+    const formatDate = (date) => {
+        return date ? new Date(date).toLocaleString() : 'Never';
+    };
+
     return (
         <AuthenticatedLayout
             header={
@@ -38,6 +56,8 @@ export default function Show({ website, organization }) {
 
                         <div className="space-y-5">
 
+                            {/* Website Information */}
+
                             <div>
                                 <p className="text-sm text-gray-500">
                                     Website Name
@@ -65,6 +85,7 @@ export default function Show({ website, organization }) {
                                 <p className="text-sm text-gray-500">
                                     WordPress Admin URL
                                 </p>
+
                                 {website.admin_url ? (
                                     <a
                                         href={website.admin_url}
@@ -83,36 +104,106 @@ export default function Show({ website, organization }) {
                                 <p className="text-sm text-gray-500">
                                     Website Status
                                 </p>
-                                <span className="rounded bg-green-100 px-2 py-1 text-sm text-green-700">
+
+                                <span className={`inline-block rounded px-2 py-1 text-sm ${
+                                    websiteStatusStyles[website.status] ||
+                                    'bg-gray-100 text-gray-700'
+                                }`}>
                                     {website.status}
                                 </span>
                             </div>
 
-                            <div>
-                                <p className="text-sm text-gray-500">
-                                    MainWP Connection Status
-                                </p>
-                                <span className="rounded bg-yellow-100 px-2 py-1 text-sm text-yellow-700">
-                                    {website.connection_status}
-                                </span>
+                            {/* Connection Information */}
+
+                            <div className="border-t pt-5">
+                                <h4 className="mb-4 text-base font-semibold">
+                                    Connection Information
+                                </h4>
+
+                                <div className="space-y-5">
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            MainWP Connection Status
+                                        </p>
+
+                                        <span className={`inline-block rounded px-2 py-1 text-sm ${
+                                            connectionStatusStyles[website.connection_status] ||
+                                            'bg-gray-100 text-gray-700'
+                                        }`}>
+                                            {website.connection_status}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            Last Connection Check
+                                        </p>
+
+                                        <p>
+                                            {formatDate(website.last_checked_at)}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            Last Successful Connection
+                                        </p>
+
+                                        <p>
+                                            {formatDate(website.last_connected_at)}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            Last Connection Error
+                                        </p>
+
+                                        {website.last_connection_error ? (
+                                            <p className="text-sm text-red-600">
+                                                {website.last_connection_error}
+                                            </p>
+                                        ) : (
+                                            <p className="text-sm text-gray-500">
+                                                No connection errors
+                                            </p>
+                                        )}
+                                    </div>
+
+                                </div>
                             </div>
 
-                            <div>
-                                <p className="text-sm text-gray-500">
-                                    Created Date
-                                </p>
-                                <p>
-                                    {new Date(website.created_at).toLocaleString()}
-                                </p>
-                            </div>
+                            {/* Record Information */}
 
-                            <div>
-                                <p className="text-sm text-gray-500">
-                                    Last Updated
-                                </p>
-                                <p>
-                                    {new Date(website.updated_at).toLocaleString()}
-                                </p>
+                            <div className="border-t pt-5">
+                                <h4 className="mb-4 text-base font-semibold">
+                                    Record Information
+                                </h4>
+
+                                <div className="space-y-5">
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            Created Date
+                                        </p>
+
+                                        <p>
+                                            {formatDate(website.created_at)}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-sm text-gray-500">
+                                            Last Updated
+                                        </p>
+
+                                        <p>
+                                            {formatDate(website.updated_at)}
+                                        </p>
+                                    </div>
+
+                                </div>
                             </div>
 
                         </div>
