@@ -1,8 +1,10 @@
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 
 export default function Show({ website, organization }) {
+    const [checking, setChecking] = useState(false);
 
     const connectionStatusStyles = {
         pending: 'bg-yellow-100 text-yellow-700',
@@ -19,6 +21,21 @@ export default function Show({ website, organization }) {
 
     const formatDate = (date) => {
         return date ? new Date(date).toLocaleString() : 'Never';
+    };
+
+    const handleConnectionCheck = () => {
+        if (checking) return;
+
+        setChecking(true);
+
+        router.post(
+            route('websites.check-connection', website.id),
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setChecking(false),
+            }
+        );
     };
 
     return (
@@ -41,17 +58,30 @@ export default function Show({ website, organization }) {
                 <div className="mx-auto max-w-4xl sm:px-6 lg:px-8">
                     <div className="rounded-lg bg-white p-6 shadow">
 
-                        <div className="mb-6 flex items-center justify-between">
+                        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                             <h3 className="text-lg font-semibold">
                                 {website.name}
                             </h3>
 
-                            <Link
-                                href={route('websites.edit', website.id)}
-                                className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-                            >
-                                Edit Website
-                            </Link>
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={handleConnectionCheck}
+                                    disabled={checking}
+                                    className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {checking
+                                        ? 'Checking...'
+                                        : 'Check Connection'}
+                                </button>
+
+                                <Link
+                                    href={route('websites.edit', website.id)}
+                                    className="rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                                >
+                                    Edit Website
+                                </Link>
+                            </div>
                         </div>
 
                         <div className="space-y-5">
@@ -139,7 +169,6 @@ export default function Show({ website, organization }) {
                                         <p className="text-sm text-gray-500">
                                             Last Connection Check
                                         </p>
-
                                         <p>
                                             {formatDate(website.last_checked_at)}
                                         </p>
@@ -149,7 +178,6 @@ export default function Show({ website, organization }) {
                                         <p className="text-sm text-gray-500">
                                             Last Successful Connection
                                         </p>
-
                                         <p>
                                             {formatDate(website.last_connected_at)}
                                         </p>
@@ -187,7 +215,6 @@ export default function Show({ website, organization }) {
                                         <p className="text-sm text-gray-500">
                                             Created Date
                                         </p>
-
                                         <p>
                                             {formatDate(website.created_at)}
                                         </p>
@@ -197,7 +224,6 @@ export default function Show({ website, organization }) {
                                         <p className="text-sm text-gray-500">
                                             Last Updated
                                         </p>
-
                                         <p>
                                             {formatDate(website.updated_at)}
                                         </p>
