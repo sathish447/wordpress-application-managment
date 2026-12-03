@@ -7,6 +7,8 @@ use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Tests\TestCase;
 
 class MonitorWebsiteJobTest extends TestCase
@@ -94,5 +96,40 @@ class MonitorWebsiteJobTest extends TestCase
         );
 
         Http::assertNothingSent();
+    }
+
+    public function test_failed_job_marks_website_disconnected_and_logs_error(): void
+    {
+        $website = $this->createWebsite('active');
+
+        Log::shouldReceive('error')
+            ->once()
+            ->with(
+                'Website monitoring job failed after retries.',
+                \Mockery::on(function ($context) use ($website) {
+                    return $context['website_id'] === $website->id
+                        && $context['exception'] === RuntimeException::class
+                        && $context['error'] === 'Connection timeout';
+                })
+            );
+
+        $job = new MonitorWebsiteJob($website->id);
+
+        // Simulate permanent job failure after retries.
+        $job->failed(new RuntimeException('Connection timeout'));
+
+        $website->refresh();
+
+        $this->assertEquals(
+            'disconnected',
+            $website->connection_status
+        );
+
+        $this->assertNotNull($website->last_checked_at);
+
+        $this->assertStringContainsString(
+            'Connection timeout',
+            $website->last_connection_error
+        );
     }
 }
