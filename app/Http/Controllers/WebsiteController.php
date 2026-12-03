@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 use App\Services\WebsiteConnectionService;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 class WebsiteController extends Controller
 {
@@ -217,6 +215,7 @@ class WebsiteController extends Controller
     }
 
 
+
     public function checkConnection(
         Request $request,
         Website $website,
@@ -228,121 +227,26 @@ class WebsiteController extends Controller
         $website = $organization->websites()
             ->findOrFail($website->id);
 
-        // Validate website URL before making an HTTP request.
-        $parts = parse_url($website->url);
+        // Perform the connection check through the service.
+        $result = $connectionService->checkConnection($website);
 
-        if (
-            !$parts ||
-            !in_array($parts['scheme'] ?? '', ['http', 'https'], true) ||
-            empty($parts['host']) ||
-            isset($parts['user']) ||
-            isset($parts['pass']) ||
-            !in_array($parts['port'] ?? ($parts['scheme'] === 'https' ? 443 : 80), [80, 443], true)
-        ) {
-            $connectionService->markError(
-                $website,
-                'Invalid or unsupported website URL.'
-            );
-
-            return back()->with(
-                'error',
-                'Invalid or unsupported website URL.'
-            );
-        }
-
-        $host = trim($parts['host'], '[]');
-        $hostname = strtolower(rtrim($host, '.'));
-
-        // Block local and internal hostnames.
-        if (
-            $hostname === 'localhost' ||
-            str_ends_with($hostname, '.localhost') ||
-            str_ends_with($hostname, '.local') ||
-            str_ends_with($hostname, '.internal')
-        ) {
-            $connectionService->markError(
-                $website,
-                'Internal hostnames are not allowed.'
-            );
-
-            return back()->with(
-                'error',
-                'Connection check is not allowed for internal hostnames.'
-            );
-        }
-
-        // Resolve the hostname and reject private/reserved IP addresses.
-        $ipAddresses = [];
-
-        if (filter_var($hostname, FILTER_VALIDATE_IP)) {
-            $ipAddresses[] = $hostname;
-        } else {
-            $records = dns_get_record($hostname, DNS_A | DNS_AAAA);
-
-            if ($records) {
-                foreach ($records as $record) {
-                    if (!empty($record['ip'])) {
-                        $ipAddresses[] = $record['ip'];
-                    }
-
-                    if (!empty($record['ipv6'])) {
-                        $ipAddresses[] = $record['ipv6'];
-                    }
-                }
-            }
-        }
-
-        $ipAddresses = array_unique($ipAddresses);
-
-        $hasUnsafeAddress = empty($ipAddresses);
-
-        foreach ($ipAddresses as $ip) {
-            if (!filter_var(
-                $ip,
-                FILTER_VALIDATE_IP,
-                FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
-            )) {
-                $hasUnsafeAddress = true;
-                break;
-            }
-        }
-
-        if ($hasUnsafeAddress) {
-            $connectionService->markError(
-                $website,
-                'Website hostname resolves to an invalid or restricted IP address.'
-            );
-
-            return back()->with(
-                'error',
-                'Connection check blocked because the website resolves to a restricted IP address.'
-            );
-        }
-
-        try {
-            $response = Http::withoutRedirecting()
-                ->connectTimeout(5)
-                ->timeout(10)
-                ->get($website->url);
-
-            // Receiving an HTTP response means the web server is reachable.
-            $connectionService->markConnected($website);
-
+        if ($result['status'] === 'connected') {
             return back()->with(
                 'success',
-                'Website responded successfully. HTTP status: ' . $response->status()
+                'Website responded successfully. HTTP status: ' . $result['http_status']
             );
-        } catch (Throwable $exception) {
+        }
 
-            $connectionService->markDisconnected(
-                $website,
-                substr($exception->getMessage(), 0, 1000)
-            );
-
+        if ($result['status'] === 'disconnected') {
             return back()->with(
                 'error',
                 'Website connection failed. Please check the website URL and availability.'
             );
         }
+
+        return back()->with(
+            'error',
+            $result['message']
+        );
     }
 }
