@@ -45,3 +45,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'switch'
     ])->name('organizations.switch');
 });
+
+
+Route::middleware(['active.organization'])->group(function () {
+    Route::get('/organization-test', function (
+        \Illuminate\Http\Request $request
+    ) {
+        $organization = $request->attributes->get(
+            'activeOrganization'
+        );
+
+        return response()->json([
+            'message' => 'Organization access verified',
+            'organization' => [
+                'id' => $organization->id,
+                'name' => $organization->name,
+                'role' => $organization->pivot->role,
+            ],
+        ]);
+    });
+});
