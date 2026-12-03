@@ -20,4 +20,30 @@ class Website extends Model
     {
         return $this->belongsTo(Organization::class);
     }
+
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    public function isInactive(): bool
+    {
+        return $this->status === 'inactive';
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    public function canSync(): bool
+    {
+        return $this->isActive();
+    }
+
+    public function canBeManaged(): bool
+    {
+        return !$this->isSuspended();
+    }
 }
