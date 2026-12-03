@@ -14,7 +14,18 @@ class Website extends Model
         'admin_url',
         'status',
         'connection_status',
+        'last_checked_at',
+        'last_connected_at',
+        'last_connection_error',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'last_checked_at' => 'datetime',
+            'last_connected_at' => 'datetime',
+        ];
+    }
 
     public function organization(): BelongsTo
     {
