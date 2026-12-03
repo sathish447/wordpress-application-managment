@@ -41,13 +41,14 @@ class WebsiteController extends Controller
 
             'url' => [
                 'required',
-                'url',
+                'url:http,https',
                 'max:500',
+
                 Rule::unique('websites', 'url')
                     ->where('organization_id', $organization->id),
             ],
 
-            'admin_url' => ['nullable', 'url', 'max:500'],
+            'admin_url' => ['nullable', 'url:http,https', 'max:500'],
         ]);
 
         $organization->websites()->create([
@@ -88,8 +89,17 @@ class WebsiteController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'url' => ['required', 'url', 'max:500'],
-            'admin_url' => ['nullable', 'url', 'max:500'],
+
+            'url' => [
+                'required',
+                'url:http,https',
+                'max:500',
+                Rule::unique('websites', 'url')
+                    ->where('organization_id', $organization->id)
+                    ->ignore($website->id),
+            ],
+
+            'admin_url' => ['nullable', 'url:http,https', 'max:500'],
         ]);
 
         $website->update($validated);
