@@ -62,4 +62,57 @@ class WebsiteController extends Controller
 
         return redirect()->route('websites.index');
     }
+
+
+    public function edit(Request $request, Website $website)
+    {
+        $organization = $request->attributes->get(
+            'activeOrganization'
+        );
+
+        // Only find websites belonging to the active organization.
+        $website = $organization->websites()
+            ->findOrFail($website->id);
+
+        return inertia('Websites/Edit', [
+            'website' => $website,
+        ]);
+    }
+
+    public function update(Request $request, Website $website)
+    {
+        $organization = $request->attributes->get(
+            'activeOrganization'
+        );
+
+        // Verify website ownership through the active organization.
+        $website = $organization->websites()
+            ->findOrFail($website->id);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'url' => ['required', 'url', 'max:500'],
+            'admin_url' => ['nullable', 'url', 'max:500'],
+        ]);
+
+        $website->update($validated);
+
+        return redirect()->route('websites.index');
+    }
+
+
+    public function destroy(Request $request, Website $website)
+    {
+        $organization = $request->attributes->get(
+            'activeOrganization'
+        );
+
+        // Ensure the website belongs to the active organization.
+        $website = $organization->websites()
+            ->findOrFail($website->id);
+
+        $website->delete();
+
+        return redirect()->route('websites.index');
+    }
 }

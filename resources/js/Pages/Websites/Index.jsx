@@ -1,8 +1,21 @@
 
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
 export default function Index({ websites, organization }) {
+
+    const deleteWebsite = (websiteId) => {
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this website? This action cannot be undone.'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        router.delete(route('websites.destroy', websiteId));
+    };
+
     return (
         <AuthenticatedLayout
             header={
@@ -22,7 +35,7 @@ export default function Index({ websites, organization }) {
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
 
-                    {/* Header */}
+                    {/* Page Header */}
                     <div className="mb-6 flex items-center justify-between">
                         <div>
                             <h3 className="text-lg font-semibold">
@@ -44,6 +57,7 @@ export default function Index({ websites, organization }) {
 
                     {/* Website List */}
                     {websites.length === 0 ? (
+
                         <div className="rounded-lg bg-white p-8 text-center shadow">
                             <h3 className="text-lg font-semibold">
                                 No websites found
@@ -55,15 +69,19 @@ export default function Index({ websites, organization }) {
 
                             <Link
                                 href={route('websites.create')}
-                                className="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 text-white"
+                                className="mt-4 inline-block rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
                             >
                                 Add Your First Website
                             </Link>
                         </div>
+
                     ) : (
+
                         <div className="overflow-hidden rounded-lg bg-white shadow">
                             <div className="overflow-x-auto">
+
                                 <table className="min-w-full divide-y divide-gray-200">
+
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
@@ -85,12 +103,19 @@ export default function Index({ websites, organization }) {
                                             <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
                                                 Created
                                             </th>
+
+                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">
+                                                Actions
+                                            </th>
                                         </tr>
                                     </thead>
 
                                     <tbody className="divide-y divide-gray-200">
+
                                         {websites.map((website) => (
+
                                             <tr key={website.id}>
+
                                                 <td className="px-6 py-4 font-medium text-gray-900">
                                                     {website.name}
                                                 </td>
@@ -107,11 +132,15 @@ export default function Index({ websites, organization }) {
                                                 </td>
 
                                                 <td className="px-6 py-4">
-                                                    {website.status}
+                                                    <span className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">
+                                                        {website.status}
+                                                    </span>
                                                 </td>
 
                                                 <td className="px-6 py-4">
-                                                    {website.connection_status}
+                                                    <span className="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-700">
+                                                        {website.connection_status}
+                                                    </span>
                                                 </td>
 
                                                 <td className="px-6 py-4 text-sm text-gray-500">
@@ -119,13 +148,47 @@ export default function Index({ websites, organization }) {
                                                         website.created_at
                                                     ).toLocaleDateString()}
                                                 </td>
+
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-3">
+
+                                                        <Link
+                                                            href={route(
+                                                                'websites.edit',
+                                                                website.id
+                                                            )}
+                                                            className="text-indigo-600 hover:underline"
+                                                        >
+                                                            Edit
+                                                        </Link>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                deleteWebsite(
+                                                                    website.id
+                                                                )
+                                                            }
+                                                            className="text-red-600 hover:underline"
+                                                        >
+                                                            Delete
+                                                        </button>
+
+                                                    </div>
+                                                </td>
+
                                             </tr>
+
                                         ))}
+
                                     </tbody>
                                 </table>
+
                             </div>
                         </div>
+
                     )}
+
                 </div>
             </div>
         </AuthenticatedLayout>

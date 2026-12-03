@@ -82,6 +82,15 @@ Route::middleware(['auth', 'verified', 'active.organization'])->group(function (
 
     Route::post('/websites', [WebsiteController::class, 'store'])
         ->name('websites.store');
+
+    Route::get('/websites/{website}/edit', [WebsiteController::class, 'edit'])
+        ->name('websites.edit');
+
+    Route::put('/websites/{website}', [WebsiteController::class, 'update'])
+        ->name('websites.update');
+
+    Route::delete('/websites/{website}', [WebsiteController::class, 'destroy'])
+        ->name('websites.destroy');
 });
 
 // Authentication routes
