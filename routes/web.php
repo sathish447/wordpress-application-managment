@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WebsiteController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-use App\Http\Controllers\OrganizationController;
-
+// Welcome page
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -16,29 +17,34 @@ Route::get('/', function () {
     ]);
 });
 
+// Dashboard
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+// Profile management
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 });
 
-require __DIR__ . '/auth.php';
-
-
+// Organization management
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/organizations', [OrganizationController::class, 'index'])
+        ->name('organizations.index');
+
     Route::get('/organizations/create', [OrganizationController::class, 'create'])
         ->name('organizations.create');
 
     Route::post('/organizations', [OrganizationController::class, 'store'])
         ->name('organizations.store');
-
-
-    Route::get('/organizations', [OrganizationController::class, 'index'])
-        ->name('organizations.index');
 
     Route::post('/organizations/{organization}/switch', [
         OrganizationController::class,
@@ -46,8 +52,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     ])->name('organizations.switch');
 });
 
+// Organization-specific routes
+Route::middleware(['auth', 'verified', 'active.organization'])->group(function () {
 
-Route::middleware(['active.organization'])->group(function () {
+    // Temporary organization middleware test
     Route::get('/organization-test', function (
         \Illuminate\Http\Request $request
     ) {
@@ -64,4 +72,17 @@ Route::middleware(['active.organization'])->group(function () {
             ],
         ]);
     });
+
+    // Website management
+    Route::get('/websites', [WebsiteController::class, 'index'])
+        ->name('websites.index');
+
+    Route::get('/websites/create', [WebsiteController::class, 'create'])
+        ->name('websites.create');
+
+    Route::post('/websites', [WebsiteController::class, 'store'])
+        ->name('websites.store');
 });
+
+// Authentication routes
+require __DIR__ . '/auth.php';

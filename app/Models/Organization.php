@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Organization extends Model
 {
@@ -19,7 +20,12 @@ class Organization extends Model
             User::class,
             'organization_users'
         )
-        ->withPivot('role')
-        ->withTimestamps();
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
+    public function websites(): HasMany
+    {
+        return $this->hasMany(Website::class);
     }
 }
