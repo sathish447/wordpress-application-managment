@@ -5,6 +5,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+use App\Http\Controllers\OrganizationController;
+
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -24,4 +26,22 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
+
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/organizations/create', [OrganizationController::class, 'create'])
+        ->name('organizations.create');
+
+    Route::post('/organizations', [OrganizationController::class, 'store'])
+        ->name('organizations.store');
+
+
+    Route::get('/organizations', [OrganizationController::class, 'index'])
+        ->name('organizations.index');
+
+    Route::post('/organizations/{organization}/switch', [
+        OrganizationController::class,
+        'switch'
+    ])->name('organizations.switch');
+});
