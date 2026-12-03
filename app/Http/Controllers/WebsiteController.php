@@ -34,23 +34,21 @@ class WebsiteController extends Controller
 
     public function store(Request $request)
     {
+        $organization = $request->attributes->get('activeOrganization');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
+
             'url' => [
                 'required',
                 'url',
                 'max:500',
+                Rule::unique('websites', 'url')
+                    ->where('organization_id', $organization->id),
             ],
-            'admin_url' => [
-                'nullable',
-                'url',
-                'max:500',
-            ],
-        ]);
 
-        $organization = $request->attributes->get(
-            'activeOrganization'
-        );
+            'admin_url' => ['nullable', 'url', 'max:500'],
+        ]);
 
         $organization->websites()->create([
             'name' => $validated['name'],
@@ -62,7 +60,6 @@ class WebsiteController extends Controller
 
         return redirect()->route('websites.index');
     }
-
 
     public function edit(Request $request, Website $website)
     {
